@@ -328,22 +328,37 @@ async function cloudStart(){
  finally{render();}
 }
 async function cloudAuth(){
- if(!cloudClient){cloudError='Cloud connection is unavailable. Check internet connectivity and refresh.';render();return;}
- const email=(document.getElementById('cloud-email')?.value||'').trim().toLowerCase();
-
- if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){cloudError='Enter a valid email address.';render();return}
-
- cloudError='';cloudBusy=true;cloudNotify();
+ if(cloudBusy)return;
+ const username=document.getElementById('coach-username').value.trim().toLowerCase();
+ const password=document.getElementById('coach-password').value;
+ cloudError='';cloudBusy=true;
  try{
-  const response=await cloudClient.auth.signInWithOtp({email,options:{
-   shouldCreateUser:false,emailRedirectTo:window.location.origin+window.location.pathname
-  }});
-  if(response.error)throw response.error;
-  if(response.data?.session?.user){await cloudAttach(response.data.session.user);cloudError='';}
-  else cloudError='Check your coaching email for the secure sign-in link.';
- }catch(e){cloudError=e?.message||'Sign in failed';}
+  if(!cloudClient)throw Error('Cloud connection is unavailable. Refresh and try again.');
+  const response=await fetch(CLOUD_API+'/functions/v1/coach-login',{
+   method:'POST',headers:{'Content-Type':'application/json',apikey:CLOUD_KEY},
+   body:JSON.stringify({username,password}),cache:'no-store'
+  });
+  if(!response.ok)throw Error(response.status===401?'Incorrect username or password.':response.status===429?'Too many attempts. Please try again later.':'Sign-in temporarily unavailable.');
+  const tokens=await response.json();
+  const {data,error}=await cloudClient.auth.setSession(tokens);
+  if(error||!data.session?.user)throw Error('Unable to open your coach session.');
+  await cloudAttach(data.session.user);
+  if(hqCanView())go('hq');
+ }catch(e){cloudError=e.message||'Sign-in failed';}
  finally{cloudBusy=false;render()}
 }
+document.addEventListener('submit',e=>{
+ if(e.target.id==='coach-set-password'){
+  e.preventDefault();
+  if(!cloudUser||cloudLocked||cloudBusy)return;
+  const input=e.target.querySelector('input');
+  cloudBusy=true;
+  cloudClient.auth.updateUser({password:input.value}).then(({error})=>{
+   cloudError=error?error.message:'Password updated.';
+  }).catch(()=>{cloudError='Password update could not be confirmed.'}).finally(()=>{input.value='';cloudBusy=false;render()});
+ }
+ if(e.target.id==='coach-login'){e.preventDefault();void cloudAuth()}
+});
 async function cloudSyncNow(explicit=false){
  if(!cloudUser||!cloudClient||cloudSyncing||cloudLocked)return;
  if(cloudMode!=='ready'&&!explicit)return;
@@ -488,13 +503,17 @@ function cloudPage(){
   '<button class="btn warn full" data-action="cloud-reset-device">Back up and clear this device</button><button class="btn ghost full" data-action="cloud-signout">Sign out</button></div>';
  }
  if(!cloudUser||cloudLocked){
-  out+='<div class="card"><h3>Coach sign-in link</h3><p>Enter the email linked to your existing coaching records.</p>'+
-   '<form id="coach-access"><label class="field" for="cloud-email">Coaching email</label><input required id="cloud-email" type="email" autocomplete="email">'+
-   '<button class="btn full" type="submit" '+(cloudBusy?'disabled':'')+'>Email my sign-in link</button></form></div>';
+  out+='<div class="card"><h3>Coach sign-in</h3><form id="coach-login">'+
+   '<label class="field" for="coach-username">Username</label><input id="coach-username" required autocomplete="username" autocapitalize="none" spellcheck="false">'+
+   '<label class="field" for="coach-password">Password</label><input id="coach-password" required type="password" autocomplete="current-password">'+
+   '<button class="btn full" type="submit">Sign in</button></form></div>';
   return out;
  }
  out+='<div class="card"><div class="row"><div class="grow"><strong>'+safe(cloudUser.email||'Signed-in coach')+'</strong><div class="rnote">Cloud revision '+cloudRevision+'</div></div>'+
  '<button class="btn sm outline" data-action="cloud-signout">Sign out</button></div></div>';
+ out+='<details class="card"><summary>Change coach password</summary><form id="coach-set-password">'+
+  '<label class="field" for="coach-new-password">New password</label><input id="coach-new-password" required type="password" autocomplete="new-password">'+
+  '<button class="btn full" type="submit">Save new password</button></form></details>';
  if(cloudMode==='connecting')out+='<div class="card"><p>Checking your private cloud data…</p></div>';
  else if(cloudMode==='empty'){
   out+='<div class="card"><h3>First cloud backup</h3><p class="rnote">Open Celtics HQ on the device with your real roster and practice records. Upload from that device first. Do not start with an empty iPad or laptop.</p>'+
@@ -2496,9 +2515,6 @@ case 'recap':state.recap=state.recap===pid?null:pid;writeRoute();save();render()
 case 'delete-session':if(confirm('Delete this saved practice from the device?')){state.sessions=state.sessions.filter(x=>x.id!==pid);save();render()}break;
 case 'csv':{let rows=[['date','practice','drill','player','made','attempts','observation','completed']];hist().forEach(s=>s.drills.forEach(d=>{let r=s.records[d.id]||{},ids=[...new Set([...Object.keys(r.scores||{}),...Object.keys(r.marks||{})])];if(!ids.length)rows.push([s.date,s.title,d.name,'','','',r.note||'',r.done||false]);else ids.forEach(id=>{let pl=team.players.find(x=>x.id===id),v=r.scores?.[id];rows.push([s.date,s.title,d.name,pl?.name||id,v?.made??'',v?.attempts??'',r.marks?.[id]||r.note||'',r.done||false])})}));download(rows.map(row=>row.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\r\n'),`coach-hq-results-${iso()}.csv`,'text/csv');toast('CSV downloaded');break;}
 }}
-document.addEventListener('submit',e=>{
- if(e.target.id==='coach-access'){e.preventDefault();if(!cloudBusy)void cloudAuth()}
-});
 document.addEventListener('click',e=>{const publicAction=e.target.closest('[data-action]');if(publicAction?.dataset.action==='public-view'){const key=publicAction.dataset.id;if(!PUBLIC_NAV.some(v=>v[0]===key))return;scoreboardSelected=true;publicView=key;state.tab='home';writeRoute();render();scrollTo(0,0);return;}if(publicAction?.dataset.action==='public-refresh'){void refreshPublicFeed();return;}if(publicMode()){if(publicAction?.dataset.action==='go-cloud'){go(hqCanView()?'hq':'cloud')}return;}if(publicAction?.dataset.action==='public-home'){scoreboardSelected=true;publicView='overview';state.tab='home';writeRoute();render();scrollTo(0,0);return;}if(cloudLocked){let action=e.target.closest('[data-action]');if(action&&(/^cloud-/.test(action.dataset.action))){act(action.dataset.action,action);}return;}let tab=e.target.closest('[data-tab]');if(tab){persistSessionSummary();persistNote();if(tab.dataset.tab==='hq')state.hqView='playbook';go(tab.dataset.tab);return;}let node=e.target.closest('[data-action]');if(node)act(node.dataset.action,node)});
 document.addEventListener('change',e=>{let el=e.target;if(el.classList.contains('history-fix')){try{if(historyCorrection(el))toast('Correction saved')}catch(err){toast(err.message);render()}return;}
 if(el.classList.contains('history-note')){let sess=state.sessions.find(x=>x.id===el.dataset.session),rec=sess?.records?.[el.dataset.drill];if(rec){rec.note=el.value;save();toast('Note saved')}return;}

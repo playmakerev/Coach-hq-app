@@ -53,10 +53,12 @@ def run(browser, width, private):
     expect(page.get_by_role('heading',name='About Coach HQ')).to_be_visible()
     action('go-cloud')
     if not private:
-        expect(page.get_by_role('heading',name='Coach sign-in link')).to_be_visible()
-        page.locator('#cloud-email').fill('coach@example.invalid')
-        page.get_by_role('button',name='Email my sign-in link').click()
-        assert page.evaluate('window.mailArgs.options.shouldCreateUser') is False
+        expect(page.get_by_role('heading',name='Coach sign-in')).to_be_visible()
+        page.route('**/functions/v1/coach-login',lambda r:r.fulfill(status=401,json={'error':'Incorrect username or password.'}))
+        page.get_by_label('Username').fill('example')
+        page.get_by_label('Password').fill('invalid-test-input')
+        page.get_by_role('button',name='Sign in',exact=True).click()
+        expect(page.get_by_text('Incorrect username or password.')).to_be_visible()
         page.goto(URL+'#view/hq/rankings')
         expect(page.get_by_text('Private player rankings')).to_have_count(0)
     else:
