@@ -96,7 +96,7 @@ def run(br, width):
     real_calls = pg.evaluate('window.rpcCalls||0'); real = cl()
     pg.evaluate("navigate('home')"); pg.wait_for_timeout(200)
     A('[data-action="p2-v31-x-demo"]').first.click(); pg.wait_for_timeout(400)
-    check('Demo starts with a made-up team and a clear banner', 'Demo team · nothing is saved' in T() and 'Avery Demo' not in '' )
+    check('Demo starts with a made-up team and a clear banner', 'Demo team · nothing is saved' in T() and A('#status').inner_text() == 'Demo · not saved')
     A('[data-action="p2-open-plan"][data-id="demo-plan"]').first.click(); pg.wait_for_timeout(300)
     act('[data-action="p2-v31-block"][data-value="Completed"]'); pg.fill('#v4-m-demo-p0', '4'); pg.fill('#v4-a-demo-p0', '5'); pg.fill('#v31-conditions', '10 ft')
     act('[data-action="p2-v31-block"][data-value="Completed"]'); pg.wait_for_timeout(300)
