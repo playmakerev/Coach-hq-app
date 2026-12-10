@@ -16,6 +16,7 @@ threading.Thread(target=SERVER.serve_forever, daemon=True).start()
 # Mock client persists the "cloud" in sessionStorage so reloads see the same server state.
 CLIENT = r"""
 (function(){
+window.__v5Legacy=window.__v5Legacy??true;
 const load=()=>{try{return JSON.parse(sessionStorage.getItem('mockcloud'))}catch{return null}};
 const store=(c)=>sessionStorage.setItem('mockcloud',JSON.stringify(c));
 window.cloud=()=>load();
@@ -100,7 +101,7 @@ def run(br,width):
     act('p2-timer'); keep=lambda: (page.input_value('#v4-m-p0'),page.input_value('#v4-m-p1'),page.input_value('#v4-a-p0'),page.input_value('#v31-conditions'),page.input_value('#v31-drill-note'),page.input_value('#v31-unit'))
     exp=('3','0','5','12 ft, right hand','Elbows in; good follow-through','shots')
     check('Entries survive Start timer', keep()==exp, keep())
-    act('p2-timer'); check('Entries survive Restart timer', keep()==exp, keep())
+    page.evaluate("document.querySelectorAll('#content details').forEach(d=>{if(d.querySelector('[data-action=p2-timer]'))d.open=true})"); act('p2-timer'); check('Entries survive Restart timer', keep()==exp, keep())
     act('p2-block',step='1'); act('p2-block',step='-1'); check('Entries survive View next → View previous', keep()==exp, keep())
     page.evaluate('render()'); check('Entries survive app re-render', keep()==exp, keep())
     page.reload(); page.wait_for_timeout(1200)
