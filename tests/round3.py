@@ -41,6 +41,14 @@ def run(br, width):
     pg.reload(); pg.wait_for_timeout(1200)
     cl = lambda: pg.evaluate('cloud()')['payload']
     go = lambda v: (pg.evaluate(f"navigate('{v}')"), pg.wait_for_timeout(300))
+    # home: game day + guide
+    t = pg.locator('#content').inner_text()
+    check('Home game-day card: opponent, arrival, tipoff, venue', 'Game day · vs Automatic Buckets' in t and 'Arrive 3:30' in t and 'Lemoore Gym' in t, t[:400])
+    check('Home shows How to use Coach HQ guide', 'How to use Coach HQ' in t and 'Correct saved results' in t)
+    pg.locator('[data-action="p2-v31-x-guide"][data-v="hide"]').click(); pg.wait_for_timeout(200); pg.reload(); pg.wait_for_timeout(1200)
+    check('Guide stays hidden after reload, reopen button remains', pg.locator('[data-action="p2-v31-x-guide"][data-v="show"]').count() == 1 and 'Practice night: Home' not in pg.locator('#content').inner_text())
+    pg.locator('[data-action="p2-game"][data-id="g1"]').click(); pg.wait_for_timeout(300)
+    check('Game-day card opens the game', 'game-detail' in pg.url)
     # post-practice review
     go('practice-history')
     check('Quick post-practice review offered for latest practice', 'Quick post-practice review' in pg.locator('#content').inner_text())
