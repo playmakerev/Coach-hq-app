@@ -581,7 +581,7 @@ function navigate(v,replace=false){if(!Object.hasOwn(views,v))return;let route=v
 function navMarkup(){let current=parents[view]||view;return NAV.map(([v,i,n])=>'<button data-action="nav" data-view="'+v+'" '+(current===v?'aria-current="page"':'')+'><i aria-hidden="true">'+i+'</i>'+n+'</button>').join('')}
 let lastRenderedKey='';
 document.addEventListener('error',e=>{let im=e.target;if(im?.tagName==='IMG'&&im.dataset.logoKey&&!im.dataset.logoFallback){im.dataset.logoFallback='1';im.src='/logos/'+im.dataset.logoKey+'.svg'}},true);
-function render(){try{lpCapture()}catch(e){}const key=location.hash||'#home',same=key===lastRenderedKey,open=same?[...document.querySelectorAll('#content details[open]')].map(d=>d.querySelector('summary')?.textContent):[];lastRenderedKey=key;let brandContext=context(),brand=v36Settings(brandContext);v37RenderedTeam=brandContext.team?.id||null;document.getElementById('header-logo').src=v36Logo(brandContext);document.getElementById('header-team').textContent=v36Name(brandContext).toUpperCase();document.documentElement.dataset.palette=brandContext.team?brand.palette:'Green';document.title='Coach HQ — '+v36Name(brandContext);renderedRevision=revision;renderedFingerprint=JSON.stringify([feed,revision,!!priv,loading,publicError,privateError]);document.getElementById('railnav').innerHTML=navMarkup();document.getElementById('bottomnav').innerHTML=navMarkup();document.getElementById('accessbtn').textContent=priv?'⚙ Settings':'⚙ Connect';document.getElementById('backbtn').hidden=view==='home'&&navIndex===0;document.getElementById('status').textContent=v42Demo?'Demo · not saved':saving?'Saving…':priv?(privateError?'Offline / stale':'Synced · r'+revision):loading?'Connecting…':'Public view';document.getElementById('content').innerHTML=(priv&&privateError?'<div class="sync-warning">Last loaded records · '+E(privateError)+' '+btn('Retry','refresh')+'</div>':'')+renderView(view)+'<div class="footer">COACH HQ · 5.1 · '+(priv?'Private coach workspace':'Public team reports')+'</div>';if(view==='drills'){filterDrills();p2filter();}if(same&&open.length)for(const d of document.querySelectorAll('#content details'))if(open.includes(d.querySelector('summary')?.textContent))d.open=true}
+function render(){try{lpCapture()}catch(e){}const key=location.hash||'#home',same=key===lastRenderedKey,open=same?[...document.querySelectorAll('#content details[open]')].map(d=>d.querySelector('summary')?.textContent):[];lastRenderedKey=key;let brandContext=context(),brand=v36Settings(brandContext);v37RenderedTeam=brandContext.team?.id||null;document.getElementById('header-logo').src=v36Logo(brandContext);document.getElementById('header-team').textContent=v36Name(brandContext).toUpperCase();document.documentElement.dataset.palette=brandContext.team?brand.palette:'Green';document.title='Coach HQ — '+v36Name(brandContext);renderedRevision=revision;renderedFingerprint=JSON.stringify([feed,revision,!!priv,loading,publicError,privateError]);document.getElementById('railnav').innerHTML=navMarkup();document.getElementById('bottomnav').innerHTML=navMarkup();document.getElementById('accessbtn').textContent=priv?'⚙ Settings':'⚙ Connect';document.getElementById('backbtn').hidden=view==='home'&&navIndex===0;document.getElementById('status').textContent=v42Demo?'Demo · not saved':saving?'Saving…':priv?(privateError?'Offline / stale':'Synced · r'+revision):loading?'Connecting…':'Public view';document.getElementById('content').innerHTML=(priv&&privateError?'<div class="sync-warning">Last loaded records · '+E(privateError)+' '+btn('Retry','refresh')+'</div>':'')+renderView(view)+'<div class="footer">COACH HQ · 5.2 · '+(priv?'Private coach workspace':'Public team reports')+'</div>';if(view==='drills'){filterDrills();p2filter();}if(same&&open.length)for(const d of document.querySelectorAll('#content details'))if(open.includes(d.querySelector('summary')?.textContent))d.open=true}
 function flash(msg){if(view==='live-practice'){let l=document.getElementById('v5-last');if(l){l.textContent=msg;l.classList.remove('v5-ping');void l.offsetWidth;l.classList.add('v5-ping');return}}let el=document.getElementById('flash');el.textContent=msg;el.classList.remove('hidden');clearTimeout(flashTimer);flashTimer=setTimeout(()=>el.classList.add('hidden'),4000)}
 const API="https://pdkrelzllvisghstyden.supabase.co",KEY="sb_publishable_4n10udy_5yOl3rT-6gExdg_ABbWk89d";let client=null,fetching=false;
 async function publicRefresh(){try{let r=await fetch(API+'/rest/v1/coach_hq_public_scoreboard?slug=eq.lemoore-celtics&select=scoreboard',{headers:{apikey:KEY},cache:'no-store'});if(!r.ok)throw Error('Scoreboard request failed');let rows=await r.json();if(rows.length!==1||!rows[0].scoreboard?.record)throw Error('No scoreboard available');feed=rows[0].scoreboard;publicError=''}catch{publicError='Unable to retrieve team records. Try refreshing.'}}
@@ -1304,7 +1304,7 @@ function v5Advance(c,p,i,msg){bhAuto=true;try{return v5AdvanceBase(c,p,i,msg)}fi
 
 function v5TypeOf(d){if(window.__v5Legacy)return 'measure';if(window.__bhOff)return v5TypeOfBase(d);let nm=String(d?.name||'').replace(/\s*[—–-]\s*official\s*$/i,''),m=null;try{m=BH.matchPilot({curriculumId:d?.curriculumId??null,name:nm})}catch{}
  if(!m){let n=nm.toLowerCase();if(/five[- ]spot/.test(n))m='014';else if(/triple[- ]threat footwork/.test(n))m='019';else if(/one[- ]hand(ed)? form/.test(n))m='001'}
- let base=v5TypeOfBase(d);if(!m&&base==='form3')m='001';
+ if(!m)m=BHNAMES[bhKey(nm)]||null;let base=v5TypeOfBase(d);if(!m&&base==='form3')m='001';
  return m?'bh'+m:base}
 function bhIs(t){return (V5L[t?.type]||{}).layout==='bh'}
 function bhDrill(t){return V5L[t.type].drill}
@@ -1321,7 +1321,7 @@ function bhApply(c,p,i,t,cmd,quiet){let j=bhJ(c,p,i,t),id='k'+(t.bh.cmds.length+
 /* Bring the drill's player list up to date with attendance. Late arrivals and returns join only from now on. */
 function bhReconcile(c,p,i,t){let j=bhJ(c,p,i,t);if(j.closed)return j;let st=bhStates(c,p,v31Saved(c,p)),ids=Object.keys(st),pr=BH.project(j.session),changed=ids.some(x=>!pr.order.includes(x))||pr.order.some(x=>j.attendance[x]!==(ids.includes(x)?st[x]:'Left Early'));if(!changed)return j;let out=bhApply(c,p,i,t,{type:'roster',players:ids,attendance:st},true);v5Save();return out||j}
 function bhAgg(j){let pr=BH.project(j.session),tot={},cur={},calls={},rc={},reps={},last=null;
- for(const [k,v] of pr.tallies){let [pl,tab,round,,act]=JSON.parse(k);if(tab==null){reps[pl]=(reps[pl]||0)+v;continue}let o=((tot[pl]=tot[pl]||{})[tab]=tot[pl][tab]||{});o[act]=(o[act]||0)+v;if(round===pr.round){let q=((cur[pl]=cur[pl]||{})[tab]=cur[pl][tab]||{});q[act]=(q[act]||0)+v}}
+ for(const [k,v] of pr.tallies){let [pl,tab,round,,act]=JSON.parse(k);if(tab==null&&j.session.drillId==='019'){reps[pl]=(reps[pl]||0)+v;continue}tab=tab??'_';let o=((tot[pl]=tot[pl]||{})[tab]=tot[pl][tab]||{});o[act]=(o[act]||0)+v;if(round===pr.round){let q=((cur[pl]=cur[pl]||{})[tab]=cur[pl][tab]||{});q[act]=(q[act]||0)+v}}
  for(const [k,v] of pr.calls){let [round,mv]=JSON.parse(k);calls[mv]=(calls[mv]||0)+v;if(round===pr.round)rc[mv]=(rc[mv]||0)+v}
  for(const e of j.session.events)if(e.type==='callout'&&!pr.undone.has(e.id))last=e.move;
  let anyData=j.session.events.some(e=>['tally','callout'].includes(e.type)&&!pr.undone.has(e.id));
@@ -1344,6 +1344,7 @@ function bhCourt(c,p,s,i,t){let j=bhReconcile(c,p,i,t),a=bhAgg(j),drill=bhDrill(
   if(drill==='014'){let vt=BH_VAR.map(([v])=>{let m=0,n=0;for(const pid of a.order){let o=a.tot[pid]?.[t.tab]||{};m+=N(o[v+'Make']);n+=N(o[v+'Make'])+N(o[v+'Miss'])}return bhPct(m,n)});stats='<div class="bh-stats"><div class="bh-team"><span>TEAM %</span>'+vt.map(x=>'<b>'+x+'</b>').join('')+'</div><div class="bh-line"><span>Session FG% <b>'+bhPct(sm,sa)+'</b></span><span><b>'+sm+'/'+sa+'</b></span><span>Spot FG% <b>'+bhPct(pm,pa)+'</b></span></div></div>'}
   else{let rm=0,ra=0;for(const pid of a.order){let o=a.cur[pid]?.[t.tab]||{};rm+=N(o.make);ra+=N(o.make)+N(o.miss)}stats='<div class="bh-stats"><div class="bh-line"><span>Round '+a.round+' here <b>'+rm+'/'+ra+'</b></span><span>Spot <b>'+bhPct(pm,pa)+'</b></span><span>Session <b>'+bhPct(sm,sa)+'</b> · '+sm+'/'+sa+'</span></div></div>'}
   foot='<button type="button" class="bh-f" data-bh="round">New Round</button><button type="button" class="bh-f" data-bh="next">Next Spot</button><button type="button" class="bh-f bh-go" data-bh="finish">Finish</button>'}
+ else if(BHC[drill]){[body,stats,foot]=bhGridParts(c,p,i,t,a,st,fn)}
  else{let act=new Set(a.active),n=0;for(const v of Object.values(a.calls))n+=v;let rn=0;for(const v of Object.values(a.rc))rn+=v;
   body='<div class="bh-grid" role="group" aria-label="Active group">'+(att.length?att.map(pid=>'<button type="button" class="bh-chip'+(act.has(pid)?' on':'')+'" data-bh="act" data-pid="'+E(pid)+'" aria-pressed="'+act.has(pid)+'"><b>'+E(fn[pid])+'</b><span>'+(act.has(pid)?(st[pid]==='Late'?'Late · in':'In'):'Waiting')+'</span></button>').join(''):'<p class="bh-empty">No one checked in yet. Tap Attendance.</p>')+'</div>'+
    '<div class="bh-calls">'+BH.specs['019'].callouts.map(mv=>'<button type="button" class="bh-call" data-bh="call" data-v="'+E(mv)+'"><span>'+E(mv)+'</span><b>'+N(a.rc[mv])+'</b></button>').join('')+'</div>'+
@@ -1351,11 +1352,11 @@ function bhCourt(c,p,s,i,t){let j=bhReconcile(c,p,i,t),a=bhAgg(j),drill=bhDrill(
   stats='<div class="bh-stats"><div class="bh-line"><span>Round calls <b>'+rn+'</b></span><span>Total calls <b>'+n+'</b></span><span>Last <b>'+E(a.last||'—')+'</b></span></div></div>';
   foot='<button type="button" class="bh-f" data-bh="round">New Round</button><button type="button" class="bh-f bh-go" data-bh="finish">Finish</button>'}
  let closed=a.closed?'<div class="bh-closed">Finished · '+E(a.coverage)+' <button type="button" class="bh-f" data-bh="reopen">Reopen to edit</button></div>':'';
- let sheet='';
+ let sheet='';if(t.sheet==='owed')sheet=bhOwedSheet(c,t,a);
  if(t.sheet==='att')sheet='<div class="bh-sheet" role="dialog" aria-label="Attendance"><div class="bh-sh"><h3>Attendance</h3><button type="button" class="bh-f" data-bh="close">Done</button></div><div class="bh-attlist">'+a.order.concat(Object.keys(st).filter(x=>!a.order.includes(x))).map(pid=>'<div class="bh-attrow"><b>'+E(name(c,pid))+'</b><div class="bh-seg">'+BH_STATES.map(x=>'<button type="button" class="'+(st[pid]===x?'on ':'')+'s-'+x.replace(' ','').toLowerCase()+'" data-bh="att" data-pid="'+E(pid)+'" data-v="'+E(x)+'">'+E(x==='Left Early'?'Left early':x)+'</button>').join('')+'</div></div>').join('')+'</div><p class="bh-small">Late arrivals and returns join from the next rep. Earlier reps are never credited to them.</p></div>';
- if(t.sheet==='finish'){let cnt=drill==='019'?Object.values(a.calls).reduce((x,y)=>x+y,0)+' calls':Object.values(a.tot).reduce((n,o)=>n+Object.values(o).reduce((m,q)=>m+Object.values(q).reduce((x,y)=>x+y,0),0),0)+' shots';
+ if(t.sheet==='finish'){let cnt=drill==='019'?Object.values(a.calls).reduce((x,y)=>x+y,0)+' calls':Object.values(a.tot).reduce((n,o)=>n+Object.values(o).reduce((m,q)=>m+Object.values(q).reduce((x,y)=>x+y,0),0),0)+' '+(BHC[drill]?.unit||'shots');
   sheet='<div class="bh-sheet" role="dialog" aria-label="Finish drill"><div class="bh-sh"><h3>Finish '+E(L.label)+'</h3><button type="button" class="bh-f" data-bh="close">Keep tracking</button></div><p class="bh-small">'+E(cnt)+' recorded · round '+a.round+'. How much of the drill did you track?</p>'+(a.anyData?'<button type="button" class="bh-big bh-go" data-bh="fin" data-v="complete">Complete<small>Every rep was recorded</small></button><button type="button" class="bh-big" data-bh="fin" data-v="partial">Partial<small>Some reps were not recorded</small></button>':'<button type="button" class="bh-big" data-bh="fin" data-v="untracked">Ran it, no results recorded<small>Counts as completed, untracked</small></button>')+'</div>'}
- return '<div id="bh-court" class="bh-court" data-plan="'+E(p.id)+'" data-i="'+i+'" role="dialog" aria-label="'+E(L.label)+' courtside tracker"><div class="bh-strip"><button type="button" class="bh-x" data-bh="exit">‹ Practice</button><span>Block '+(i+1)+'/'+ds.length+' · Round '+a.round+(drill==='001'?' · <button type="button" class="bh-tg" data-bh="target">'+(t.target==null?'10 per spot':N(t.target)?N(t.target)+' per spot':'Unlimited')+'</button>':'')+'</span><button type="button" class="bh-x" id="bh-timer" data-bh="timer">⏱</button></div><div class="bh-top"><button type="button" class="bh-hb" data-bh="att-open">Attendance<small>'+att.length+' here</small></button><h2>'+E(L.title)+'</h2><button type="button" class="bh-hb" data-bh="undo">Undo</button></div>'+closed+body+stats+'<div id="bh-msg" class="bh-msg" aria-live="polite">'+E(t.lastMsg||(drill==='019'?'Tap the move you call.':'Tap Make or Miss next to the shooter.'))+'</div><div class="bh-foot">'+foot+'</div>'+sheet+'</div>'}
+ return '<div id="bh-court" class="bh-court" data-plan="'+E(p.id)+'" data-i="'+i+'" role="dialog" aria-label="'+E(L.label)+' courtside tracker"><div class="bh-strip"><button type="button" class="bh-x" data-bh="exit">‹ Practice</button><span>Block '+(i+1)+'/'+ds.length+' · Round '+a.round+(drill==='001'?' · <button type="button" class="bh-tg" data-bh="target">'+(t.target==null?'10 per spot':N(t.target)?N(t.target)+' per spot':'Unlimited')+'</button>':'')+(BHC[drill]?.timer?bhClockStrip(t):'')+'</span><button type="button" class="bh-x" id="bh-timer" data-bh="timer">⏱</button></div><div class="bh-top"><button type="button" class="bh-hb" data-bh="att-open">Attendance<small>'+att.length+' here</small></button><h2>'+E(L.title)+'</h2><button type="button" class="bh-hb" data-bh="undo">Undo</button></div>'+closed+body+stats+'<div id="bh-msg" class="bh-msg" aria-live="polite">'+E(t.lastMsg||(drill==='019'?'Tap the move you call.':BHC[drill]?.hint||'Tap Make or Miss next to the shooter.'))+'</div><div class="bh-foot">'+foot+'</div>'+sheet+'</div>'}
 function bhPaint(){let el=document.getElementById('bh-court');if(!el)return false;let c=context(),p=c.plans.find(x=>x.id===el.dataset.plan);if(!p)return false;let i=Number(el.dataset.i),s=v31Saved(c,p),t=v5Track(c,p,i);if(!t)return false;let sc=document.getElementById('bh-rows')?.scrollTop||0;el.outerHTML=bhCourt(c,p,s,i,t);let r=document.getElementById('bh-rows');if(r)r.scrollTop=sc;bhTick();return true}
 function bhTick(){let a=document.getElementById('bh-timer'),b=document.getElementById('p2-timer');if(a){let v='⏱ '+(b?b.textContent:'');if(a.textContent!==v)a.textContent=v}}
 setInterval(bhTick,500);
@@ -1375,18 +1376,21 @@ function bhTap(b){let x=bhCur();if(!x)return;let {c,p,i,t}=x,k=b.dataset.bh,pid=
  if(k==='finish'){let j=bhJ(c,p,i,t);if(j.closed)return bhCommit(x);t.open=true;t.sheet='finish';return document.getElementById('bh-court')?done():v5Rerender(t)}
  if(k==='att-open'){t.sheet='att';return done()}
  if(k==='close'){t.sheet=null;return done()}
- if(k==='tab'){t.tab=v;return done()}
- if(k==='next'){let tabs=BH_TABS[drill];t.tab=tabs[(tabs.indexOf(t.tab)+1)%tabs.length];return done('Now at '+(BH_TABNAME[t.tab]||t.tab))}
+ if(BHC[drill]){let r=bhGridTap(x,k,b);if(r!==false)return r}
+ let rnd=()=>BH.project(bhJ(c,p,i,t).session).round,clk=()=>{if(BHC[drill]?.timer)bhClkFlush(t,rnd())};
+ if(k==='tab'){if(v!==t.tab)clk();t.tab=v;return done()}
+ if(k==='next'){let tabs=BH_TABS[drill];clk();t.tab=tabs[(tabs.indexOf(t.tab)+1)%tabs.length];return done('Now at '+(BH_TABNAME[t.tab]||t.tab))}
  if(k==='target'){t.target=({10:20,20:0})[t.target==null?10:N(t.target)]??10;return done('Target: '+(t.target?t.target+' shots per spot':'unlimited'))}
  if(k==='reopen'){if(bhApply(c,p,i,t,{type:'reopen'}))return done('Reopened. Finish again when you are done.');return}
  if(k==='att'){return bhSetAtt(c,p,i,t,pid,v)}
  let j0=bhJ(c,p,i,t);if(j0.closed&&!['fin'].includes(k))return bhNote(t,'This drill is finished. Tap Reopen to edit.');
- if(k==='t'){let label=V5LBL[b.dataset.act]||b.dataset.act;if(bhApply(c,p,i,t,{type:'tally',player:pid,tab:t.tab,action:b.dataset.act}))return done('+1 '+(drill==='001'?(b.dataset.act==='make'?'Make':'Miss'):label)+' · '+fn()+' · '+t.tab);return}
+ if(k==='t'){let label=V5LBL[b.dataset.act]||b.dataset.act;if(bhApply(c,p,i,t,{type:'tally',player:pid,tab:t.tab??null,action:b.dataset.act})&&(t.us=t.us||[]).push('e'))return done('+1 '+(drill==='001'?(b.dataset.act==='make'?'Make':'Miss'):label)+' · '+fn()+(t.tab?' · '+t.tab:''));return}
  if(k==='call'){if(bhApply(c,p,i,t,{type:'callout',move:v}))return done(v+' · '+BH.project(bhJ(c,p,i,t).session).active.length+' players');return}
  if(k==='act'){let pr=BH.project(j0.session),set=new Set(pr.active);set.has(pid)?set.delete(pid):set.add(pid);if(bhApply(c,p,i,t,{type:'active',players:pr.order.filter(z=>set.has(z))}))return done(fn()+(set.has(pid)?' is in':' is waiting'));return}
- if(k==='round'){if(bhApply(c,p,i,t,{type:'round'}))return done('Round '+BH.project(bhJ(c,p,i,t).session).round+' started');return}
- if(k==='undo'){let pr=BH.project(j0.session),last=j0.session.events.findLast(e=>['tally','callout'].includes(e.type)&&!pr.undone.has(e.id));if(!last)return bhNote(t,'Nothing to undo.');if(bhApply(c,p,i,t,{type:'undo'}))return done('Undid '+(last.type==='callout'?last.move:(V5LBL[last.action]||last.action)+' · '+bhFirst(c,[last.player])[last.player]));return}
- if(k==='fin'){if(!bhApply(c,p,i,t,{type:'finish',coverage:v}))return;return bhCommit(x)}}
+ if(k==='round'){clk();if(bhApply(c,p,i,t,{type:'round'}))return done('Round '+BH.project(bhJ(c,p,i,t).session).round+' started');return}
+ if(k==='undo'&&String(t.us?.at(-1)||'').startsWith('o:')){let q=t.us.pop().slice(2),o=t.owed?.[q];if(o&&o.add>0)o.add--;return done('Undid owed · '+bhFirst(c,[q])[q])}
+ if(k==='undo'){if(t.us?.length)t.us.pop();let pr=BH.project(j0.session),last=j0.session.events.findLast(e=>['tally','callout'].includes(e.type)&&!pr.undone.has(e.id));if(!last)return bhNote(t,'Nothing to undo.');if(bhApply(c,p,i,t,{type:'undo'}))return done('Undid '+(last.type==='callout'?last.move:(V5LBL[last.action]||last.action)+' · '+bhFirst(c,[last.player])[last.player]));return}
+ if(k==='fin'){clk();if(!bhApply(c,p,i,t,{type:'finish',coverage:v}))return;return bhCommit(x)}}
 function bhCommit(x){let {c,p,i,t}=x;t.note=document.getElementById('v5-note')?mbVal('v5-note'):t.note;t.sheet=null;t.open=false;let rec=bhRec(c,p,v31Saved(c,p),i,t,'Completed');v5Commit(c,p,i,'Completed',rec);v5Advance(c,p,i,'Saved on this phone')}
 function bhSetAtt(c,p,i,t,pid,v){if(!BH_STATES.includes(v))return;let d=lpGet(c,p),cl=v5SavedCloud(c,p),late=new Set(A(d.late??cl.late)),left=new Set(A(d.left??cl.left));
  d.attendance[pid]=v==='Pending'?'Unknown':['Present','Late','Left Early'].includes(v)?'Present':v;
@@ -1405,21 +1409,22 @@ function bhRec(c,p,s,i,t,value){let note=String((document.getElementById('v5-not
  if(value==='Skipped'){if(why)rec.skipReason=why.slice(0,160);return rec}
  let j=bhJ(c,p,i,t),a=bhAgg(j),drill=bhDrill(t);rec.bh=structuredClone(t.bh);rec.coverage=a.closed?a.coverage:(a.anyData?'partial':'untracked');rec.roundCount=a.round;
  if(drill==='019'){let ev={};for(const [pid,n] of Object.entries(a.reps))if(n>0)ev[pid]={reps:n};rec.calls={...a.calls};if(Object.keys(ev).length){rec.events=ev;rec.participants=Object.keys(ev)}else rec.noResults=true}
- else{let ev={},byTab={},acts=BH.specs[drill].actions;for(const [pid,o] of Object.entries(a.tot)){let tot=Object.fromEntries(acts.map(k=>[k,0])),any=false;for(const [tab,q] of Object.entries(o))for(const [k,v] of Object.entries(q)){tot[k]+=v;if(v>0)any=true}if(any){ev[pid]=tot;byTab[pid]=o}}
+ else{let ev={},byTab={},acts=BH.specs[drill].actions;for(const [pid,o] of Object.entries(a.tot)){let tot=Object.fromEntries(acts.map(k=>[k,0])),any=false;for(const [tab,q] of Object.entries(o))for(const [k,v] of Object.entries(q)){tot[k]=(tot[k]||0)+v;if(v>0)any=true}if(any){ev[pid]=tot;byTab[pid]=o}}
   if(Object.keys(ev).length){rec.events=ev;rec.byTab=byTab;rec.participants=Object.keys(ev)}else rec.noResults=true}
+ if(BHC[drill])bhGridRec(t,a,j,rec);
  return rec}
 function v5Rec(c,p,s,i,t,value){return bhIs(t)?bhRec(c,p,s,i,t,value):v5RecBase(c,p,s,i,t,value)}
 function v5FromRecord(t,r){if(r.bh){t.bh=structuredClone(r.bh);return}return v5FromRecordBase(t,r)}
-function v31BuildSession(c,p,draft,minutes,notes,stamp){let out=v31BuildSessionBase(c,p,draft,minutes,notes,stamp);A(p.drills).forEach((d,i)=>{let r=draft.sessionRecords?.[i],id=out.drills[i]?.id,o=out.records[id];if(!o||!r||!o.done||!r.bh)return;o.bh=r.bh;o.coverage=r.coverage;if(r.byTab)o.byTab=r.byTab;if(r.calls)o.calls=r.calls;if(r.roundCount!=null)o.roundCount=r.roundCount});let ids=new Set(out.present||[]),left=A(draft.left).filter(id=>ids.has(id));if(left.length)out.leftEarly=left;return out}
+function v31BuildSession(c,p,draft,minutes,notes,stamp){let out=v31BuildSessionBase(c,p,draft,minutes,notes,stamp);A(p.drills).forEach((d,i)=>{let r=draft.sessionRecords?.[i],id=out.drills[i]?.id,o=out.records[id];if(!o||!r||!o.done||!r.bh)return;o.bh=r.bh;o.coverage=r.coverage;if(r.byTab)o.byTab=r.byTab;if(r.calls)o.calls=r.calls;for(const f of ['owed','pressure','roundStats'])if(r[f])o[f]=r[f];if(r.roundCount!=null)o.roundCount=r.roundCount});let ids=new Set(out.present||[]),left=A(draft.left).filter(id=>ids.has(id));if(left.length)out.leftEarly=left;return out}
 function bhHeat(pct){if(pct==null)return '';let h=Math.round(pct*120);return ' style="background:hsl('+h+' 55% 32%);color:#fff"'}
-function v5Detail(c,s,d,r){if(!r||!r.done||!bhIs({type:r.track}))return v5DetailBase(c,s,d,r);let drill=V5L[r.track].drill,h='<p class="muted">Tracking: '+E(r.coverage||'partial')+(r.roundCount?' · '+r.roundCount+' round'+(r.roundCount===1?'':'s'):'')+'</p>';
+function v5Detail(c,s,d,r){if(!r||!r.done||!bhIs({type:r.track}))return v5DetailBase(c,s,d,r);if(BHC[V5L[r.track].drill])return bhGridDetail(c,s,d,r);let drill=V5L[r.track].drill,h='<p class="muted">Tracking: '+E(r.coverage||'partial')+(r.roundCount?' · '+r.roundCount+' round'+(r.roundCount===1?'':'s'):'')+'</p>';
  if(drill==='019'){h+=small('Calls: '+BH.specs['019'].callouts.filter(m=>r.calls?.[m]).map(m=>m+' '+r.calls[m]).join(' · ')||'none');if(r.events)h+=table(['Player','Assigned reps'],Object.entries(r.events).map(([id,o])=>[name(c,id),o.reps]));return h}
  let tabs=BH_TABS[drill],pairs=drill==='014'?BH_VAR.map(([v])=>[v+'Make',v+'Miss']):[['make','miss']],cell=(o,ps)=>{let m=0,n=0;for(const [a,b] of ps){m+=N(o?.[a]);n+=N(o?.[a])+N(o?.[b])}return n?m+'/'+n:'—'};
  h+=table(['Player',...tabs,'Total','FG%'],Object.entries(r.byTab||{}).map(([id,o])=>{let m=0,n=0;for(const q of Object.values(o))for(const [a,b] of pairs){m+=N(q[a]);n+=N(q[a])+N(q[b])}return [name(c,id),...tabs.map(tb=>cell(o[tb],pairs)),m+'/'+n,bhPct(m,n)]}));
  if(drill==='014'){let rows=BH_VAR.map(([v,a1,a2])=>'<tr><th scope="row">'+E(a1+' '+a2)+'</th>'+tabs.map(tb=>{let m=0,n=0;for(const o of Object.values(r.byTab||{})){m+=N(o[tb]?.[v+'Make']);n+=N(o[tb]?.[v+'Make'])+N(o[tb]?.[v+'Miss'])}return '<td'+bhHeat(n?m/n:null)+'>'+(n?Math.round(100*m/n)+'%':'—')+'</td>'}).join('')+'</tr>').join('');h+='<b>Team % by spot and variation</b><div class="tablewrap"><table class="bh-heat"><thead><tr><th></th>'+tabs.map(x=>'<th scope="col">'+x+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div>'}
  else{let row='<tr>'+tabs.map(tb=>{let m=0,n=0;for(const o of Object.values(r.byTab||{})){m+=N(o[tb]?.make);n+=N(o[tb]?.make)+N(o[tb]?.miss)}return '<td'+bhHeat(n?m/n:null)+'>'+(n?m+'/'+n+' · '+Math.round(100*m/n)+'%':'—')+'</td>'}).join('')+'</tr>';h+='<b>Team by spot</b><div class="tablewrap"><table class="bh-heat"><thead><tr>'+tabs.map(x=>'<th scope="col">'+x+'</th>').join('')+'</tr></thead><tbody>'+row+'</tbody></table></div>'}
  return h}
-function v5Entries(c){let out=v5EntriesBase(c);for(const s of c.sessions)for(const d of A(s.drills)){let r=s.records?.[d.id]||{};if(!r.v5||!r.done||!r.events||!['bh001','bh014'].includes(r.track))continue;for(const [id,o] of Object.entries(r.events)){let m=r.track==='bh014'?bhN(o,'catchMake','rightMake','leftMake'):N(o.make),a=m+(r.track==='bh014'?bhN(o,'catchMiss','rightMiss','leftMiss'):N(o.miss));if(a>0)out.push({session:s.date,drill:d.name,id,kind:r.track==='bh014'?'Five-spot shooting':'One-hand form shooting',made:m,attempts:a,unit:'shots'})}}return out}
+function v5Entries(c){let out=v5EntriesBase(c);bhGridEntries(c,out);for(const s of c.sessions)for(const d of A(s.drills)){let r=s.records?.[d.id]||{};if(!r.v5||!r.done||!r.events||!['bh001','bh014'].includes(r.track))continue;for(const [id,o] of Object.entries(r.events)){let m=r.track==='bh014'?bhN(o,'catchMake','rightMake','leftMake'):N(o.make),a=m+(r.track==='bh014'?bhN(o,'catchMiss','rightMiss','leftMiss'):N(o.miss));if(a>0)out.push({session:s.date,drill:d.name,id,kind:r.track==='bh014'?'Five-spot shooting':'One-hand form shooting',made:m,attempts:a,unit:'shots'})}}return out}
 
 document.head.insertAdjacentHTML('beforeend','<style>body:has(#bh-court){overflow:hidden}'+
 '.bh-court{position:fixed;inset:0;z-index:60;background:#0d1712;color:#eef5f0;display:flex;flex-direction:column;height:100dvh;padding:env(safe-area-inset-top) 6px calc(4px + env(safe-area-inset-bottom));font-family:inherit;-webkit-user-select:none;user-select:none;touch-action:manipulation}'+
@@ -1446,5 +1451,131 @@ document.head.insertAdjacentHTML('beforeend','<style>body:has(#bh-court){overflo
 '.bh-sum{margin:6px 0}.bh-open{min-height:52px;font-size:17px}.bh-heat td,.bh-heat th{text-align:center}'+
 '@media (min-width:700px){.bh-court{left:50%;transform:translateX(-50%);max-width:520px;box-shadow:0 0 0 100vmax #000a}}'+
 '</style>');
+
+/* ===== Coach HQ 5.2 — approved all-row trackers: #002 Box Passing, #003 Step Through, #007 CP3 Triangle Cone, #009 Free Throws, #010 Full-Court Team Layups,
+   #013 4-3-2-1 Ball Handling, #017 Triple Threat Attack. Same engine, persistence and report path as #001/#014/#019.
+   Owed is coach-assigned only (tap to add, then Done or Waive). Nothing assigns exercise automatically. ===== */
+const BA=(k,l,c)=>({k,l,c});
+const BHC={
+ '002':{label:'Box Passing',title:'BOX PASSING',next:'Next Type',owed:true,unit:'entries',hint:'Bad pass goes to the passer, drop to the receiver. Feet is a footwork error only.',
+  groups:[['PASS',[BA('goodPass','Good','g'),BA('badPass','Bad','r')]],['FOOTWORK',[BA('feet','Feet','r')]],['RECEIVE',[BA('drop','Drop','r')]]],shots:[],passes:[['goodPass','badPass']],
+  tip:'Dribble, jump stop, pivot, assigned pass, rotate. Good/Bad pass are counted only when you tap them.'},
+ '003':{label:'Step Through',title:'STEP THROUGH',next:'Next Side',hint:'Footwork and the finish are separate. Tap each one you see.',
+  groups:[['FOOTWORK',[BA('goodFeet','Good Feet','g'),BA('badFeet','Bad Feet','r')]],['FINISH',[BA('make','Make','g'),BA('miss','Miss','r')]]],shots:[['make','miss']],kind:'Step-through finishes',
+  tip:'Legal step-through footwork, pivot, balance and finish. Footwork never decides the finish.'},
+ '007':{label:'CP3 Triangle Cone',title:'CP3 TRIANGLE CONE',next:'Next Variation',hint:'Crossover only. Step Through adds footwork.',
+  groups:[['',[BA('make','Make','g'),BA('miss','Miss','r')]]],tabGroups:{'Step Through':[['FOOTWORK',[BA('goodFeet','Good Feet','g'),BA('badFeet','Bad Feet','r')]],['FINISH',[BA('make','Make','g'),BA('miss','Miss','r')]]]},shots:[['make','miss']],kind:'CP3 finishes',
+  tip:'Crossover-only foundational version. Right hand, left hand, floater, step through.'},
+ '009':{label:'Free Throws',title:'FREE THROWS',hint:'Pressure pairs: an unfinished pair is never counted as 0/2.',owedTabs:['Pressure'],
+  groups:[['',[BA('make','Make','g'),BA('miss','Miss','r')]]],shots:[['make','miss']],kindByTab:{Developmental:'Free throws',Pressure:'Free throws (pressure)'},
+  tip:'Developmental rounds between drills; Pressure is two shots per player at the end. Owed is only for Pressure and only if you add it.'},
+ '010':{label:'Full-Court Team Layups',title:'FULL-COURT LAYUPS',next:'Switch Hand',timer:[60,120,180],team:true,hint:'Start the timer, then tap every make and miss.',
+  groups:[['',[BA('make','Make','g'),BA('miss','Miss','r')]]],shots:[['make','miss']],kind:'Layups',
+  tip:'Timed rounds by hand. Records compare only the same hand and timer, and only fully tracked rounds.'},
+ '013':{label:'4-3-2-1 Ball Handling',title:'4-3-2-1 BALL HANDLING',hint:'Handle and pull-up are separate. A lost ball is not a missed shot.',
+  groups:[['BALL HANDLING',[BA('clean','Clean','g'),BA('lostBall','Lost','r')]],['SHOOTING',[BA('make','Make','g'),BA('miss','Miss','r')]]],shots:[['make','miss']],handles:[['clean','lostBall']],kind:'Pull-up jumpers',
+  tip:'Crossovers only: four, three, two, one, then a pull-up jumper at the free-throw line.'},
+ '017':{label:'Triple Threat Attack',title:'TRIPLE THREAT ATTACK',next:'Next Move',hint:'Tap the shot actually taken: layup or 15-foot pull-up.',
+  groups:[['FOOTWORK',[BA('goodFeet','Good','g'),BA('badFeet','Bad','r')]],['LAYUP',[BA('layupMake','Make','g'),BA('layupMiss','Miss','r')]],['PULL UP 15 FT',[BA('pullupMake','Make','g'),BA('pullupMiss','Miss','r')]]],
+  shots:[['layupMake','layupMiss'],['pullupMake','pullupMiss']],kindPairs:{layupMake:'Triple threat layups',pullupMake:'Pull-up jumpers'},
+  tip:'Jab right attacks left, jab left attacks right, rip right, rip left. Footwork is separate from the finish.'}};
+for(const [id,x] of Object.entries(BHC)){if(BH.specs[id].tabs)BH_TABS[id]=BH.specs[id].tabs}
+/* promote these drills from the bridge's 3-pilot list; the engine already has their schemas (catalog contract test #44) */
+for(const id of Object.keys(BHC))if(!BH.pilotIds.includes(id))BH.pilotIds.push(id);
+for(const [id,x] of Object.entries(BHC))V5L['bh'+id]={layout:'bh',drill:id,label:x.label,title:x.title,tip:x.tip};
+Object.assign(V5LBL,{goodPass:'Good pass',badPass:'Bad pass',feet:'Footwork error',drop:'Drop',goodFeet:'Good feet',badFeet:'Bad feet',clean:'Clean handle',lostBall:'Lost ball',layupMake:'Layup make',layupMiss:'Layup miss',pullupMake:'Pull-up make',pullupMiss:'Pull-up miss'});
+/* Exact library names only. Star Passing (#004) waits for the founder: approved errors-only layout differs from the live 5.0 four counters. */
+const BHNAMES={boxpassing:'002',boxpassingstopturnpass:'002',stepthrough:'003',fundamentalstepthroughfinish:'003',cp3trianglecone:'007',cp3trianglecodrill:'007',cp3triangleconedrill:'007',cp3trianglefinishingschoolcrossoversrighthand:'007',
+ freethrows:'009',freethrowsconditioning:'009',fullcourtlayups:'010',fullcourtgamespeedlayups:'010',fullcourtteamlayups:'010',ballhandling4321:'013','4321handling':'013','4321ballhandling':'013',triplethreatattack:'017',triplethreatreadattack:'017'};
+const bhKey=x=>String(x||'').toLowerCase().replace(/\s*[—–-]\s*official\s*$/i,'').replace(/[^a-z0-9]/g,'');
+function bhGroups(drill,tab){let x=BHC[drill];return x.tabGroups?.[tab]||x.groups}
+function bhShots(drill,tab){let g=bhGroups(drill,tab).flatMap(([,b])=>b.map(z=>z.k));return BHC[drill].shots.filter(([m])=>g.includes(m))}
+function bhOwedOn(drill,tab){let x=BHC[drill];return !!(x.owed||(x.owedTabs&&x.owedTabs.includes(tab)))}
+function bhOwedOut(o){return Math.max(0,N(o?.add)-N(o?.done)-N(o?.waived))}
+/* ---------- timer for timed team rounds (#010) ---------- */
+function bhClk(t){t.clk=t.clk||{dur:120,run:null,el:0};return t.clk}
+function bhClkLeft(t){let k=bhClk(t),el=k.el+(k.run?Date.now()-k.run:0);return Math.max(0,k.dur*1000-el)}
+function bhClkFmt(ms){let s=Math.ceil(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function bhClkStop(t){let k=bhClk(t);if(k.run){k.el+=Date.now()-k.run;k.run=null}}
+function bhClkLog(t,round){let k=bhClk(t);if(k.el<=0)return;(t.clkLog=t.clkLog||{})[round+'|'+t.tab]={dur:k.dur,secs:Math.min(k.dur,Math.round(k.el/1000))}}
+function bhClkFlush(t,round){bhClkStop(t);bhClkLog(t,round);bhClk(t).el=0}
+function bhClockStrip(t){let k=bhClk(t);return ' · '+[60,120,180].map(d=>'<button type="button" class="bh-tg'+(k.dur===d?' on':'')+'" data-bh="dur" data-v="'+d+'">'+d/60+'m</button>').join(' ')}
+function bhClockRow(t){let k=bhClk(t),left=bhClkLeft(t);return '<div class="bh-clockrow"><b id="bh-clock" class="'+(left===0?'done':'')+'">'+bhClkFmt(left)+'</b><button type="button" class="bh-f'+(k.run?'':' bh-go')+'" data-bh="clk">'+(k.run?'Pause':(k.el?'Resume':'Start'))+'</button><button type="button" class="bh-f" data-bh="clkreset">Reset</button></div>'}
+let bhBuzzed=false;
+setInterval(()=>{let el=document.getElementById('bh-clock');if(!el)return;let x=bhCur();if(!x||!BHC[bhDrill(x.t)]?.timer)return;let left=bhClkLeft(x.t),v=bhClkFmt(left);if(el.textContent!==v)el.textContent=v;if(left===0&&bhClk(x.t).run){bhClkStop(x.t);bhClkLog(x.t,BH.project(bhJ(x.c,x.p,x.i,x.t).session).round);v5Save();if(!bhBuzzed){bhBuzzed=true;try{navigator.vibrate?.([300,120,300])}catch{}}bhNote(x.t,'Time. Late taps still count for this round.');bhPaint()}},250);
+/* comparable team record: same hand + same timer, full-length rounds, completely tracked drills only */
+function bhTeamRecord(c,tab,dur,excludePlan){let best=null;for(const s of c.sessions){if(s.planId===excludePlan)continue;for(const d of A(s.drills)){let r=s.records?.[d.id];if(!r?.done||r.track!=='bh010'||r.coverage!=='complete')continue;for(const z of A(r.roundStats))if(z.tab===tab&&z.dur===dur&&z.secs>=dur&&(best==null||z.makes>best.makes))best={...z,date:s.date}}}return best}
+function bhRoundStats(t,a){let out={},pr=a.pr;for(const [k,v] of pr.tallies){let [pl,tab,round,,act]=JSON.parse(k);if(tab==null)continue;let key=round+'|'+tab,z=out[key]=out[key]||{round,tab,makes:0,attempts:0,players:new Set()};if(act==='make'){z.makes+=v;z.attempts+=v}if(act==='miss')z.attempts+=v;z.players.add(pl)}
+ return Object.entries(out).map(([key,z])=>({round:z.round,tab:z.tab,makes:z.makes,attempts:z.attempts,players:z.players.size,dur:t.clkLog?.[key]?.dur??null,secs:t.clkLog?.[key]?.secs??null})).filter(z=>z.attempts>0).sort((x,y)=>x.round-y.round||x.tab.localeCompare(y.tab))}
+/* pressure pairs (#009): consecutive Pressure shots per player within a round; an open pair is not 0/2 */
+function bhPairs(j){let pr=BH.project(j.session),seq={};for(const e of j.session.events){if(e.type!=='tally'||pr.undone.has(e.id)||e.tab!=='Pressure')continue;let k=e.player+'|'+e.round;(seq[k]=seq[k]||[]).push(e.action==='make'?1:0)}
+ let out={};for(const [k,v] of Object.entries(seq)){let pid=k.split('|')[0],o=out[pid]=out[pid]||{pairs:[],open:0};for(let x=0;x+1<v.length;x+=2)o.pairs.push(v[x]+v[x+1]);if(v.length%2)o.open++}return out}
+/* ---------- courtside parts ---------- */
+function bhGridParts(c,p,i,t,a,st,fn){let drill=bhDrill(t),cfg=BHC[drill],tabs=BH.specs[drill].tabs||[],tab=tabs.length?t.tab:null,groups=bhGroups(drill,tab),btns=groups.flatMap(([g,b])=>b.map(z=>({...z,g}))),owed=bhOwedOn(drill,tab),cols=btns.length+(owed?1:0),wide=cols<=2,rows=a.active,body='',stats='',foot='';
+ if(tabs.length)body+='<div class="bh-tabs" role="tablist">'+tabs.map(x=>'<button type="button" role="tab" aria-selected="'+(x===tab)+'" class="bh-tab'+(x===tab?' on':'')+'" data-bh="tab" data-v="'+E(x)+'">'+E(x)+'</button>').join('')+'</div>';
+ if(cfg.timer)body+=bhClockRow(t);
+ let tpl='grid-template-columns:'+(wide?'minmax(84px,1fr) '+'minmax(0,1fr) '.repeat(cols):'62px repeat('+cols+',minmax(0,1fr))');
+ if(!wide||groups.some(([g])=>g))body+='<div class="bh-colhead bh-gh" style="'+tpl+'"><span></span>'+groups.map(([g,b])=>'<span style="grid-column:span '+b.length+'"><b>'+E(g||'')+'</b></span>').join('')+(owed?'<span><b>OWED</b></span>':'')+'</div>';
+ let pairs=drill==='009'&&tab==='Pressure'?bhPairs(bhJ(c,p,i,t)):null;
+ body+='<div class="bh-rows" id="bh-rows">'+(rows.length?rows.map(pid=>{let o=(tab?a.tot[pid]?.[tab]:a.tot[pid]?.[Object.keys(a.tot[pid]||{})[0]])||{},late=st[pid]==='Late',sub='';
+   if(!tab)o=Object.values(a.tot[pid]||{}).reduce((m,q)=>{for(const [k,v] of Object.entries(q))m[k]=(m[k]||0)+v;return m},{});
+   if(pairs){let q=pairs[pid];sub=q?(q.open?'shot 2 next':'')+(q.pairs.length?(q.open?' · ':'')+q.pairs.map(x=>x+'/2').join(' '):''):'shot 1 next'}
+   else{let sh=bhShots(drill,tab)[0];if(sh){let m=N(o[sh[0]]),n=m+N(o[sh[1]]);sub=n?m+'/'+n:''}}
+   let ow=t.owed?.[pid],out=bhOwedOut(ow);
+   return '<div class="bh-row'+(wide?'':' bh-rN')+'" style="'+tpl+'" data-pid="'+E(pid)+'"><div class="bh-nm"><b>'+E(fn[pid])+'</b><span>'+E([late?'Late':'',sub].filter(Boolean).join(' · '))+'</span></div>'+
+    btns.map(z=>'<button type="button" class="bh-b '+(z.c==='g'?'bh-make':'bh-miss')+'" data-bh="t" data-pid="'+E(pid)+'" data-act="'+z.k+'" aria-label="'+E(name(c,pid)+' '+(z.g?z.g.toLowerCase()+' ':'')+z.l.toLowerCase())+'"><span>'+E(z.l)+'</span><b>'+N(o[z.k])+'</b></button>').join('')+
+    (owed?'<button type="button" class="bh-b bh-owed" data-bh="owed" data-pid="'+E(pid)+'" aria-label="'+E(name(c,pid)+' owed, add one')+'"><span>Owed</span><b>'+out+'</b></button>':'')+'</div>'}).join(''):'<p class="bh-empty">No one checked in yet. Tap Attendance to mark who is here.</p>')+'</div>';
+ /* footer */
+ let sum=(keys,where)=>{let n=0;for(const pid of a.order)for(const [tb,q] of Object.entries(a.tot[pid]||{}))if(!where||where(tb))for(const k of keys)n+=N(q[k]);return n};
+ let curSum=(keys)=>{let n=0;for(const pid of a.order){let q=a.cur[pid]?.[tab]||{};for(const k of keys)n+=N(q[k])}return n};
+ let parts=[];
+ for(const [mk,ms] of cfg.shots){let m=sum([mk]),n=m+sum([ms]);if(!cfg.team)parts.push((cfg.shots.length>1?V5LBL[mk].replace(/ make$/i,'')+' ':'Session ')+'<b>'+bhPct(m,n)+'</b> · '+m+'/'+n)}
+ if(cfg.shots.length===1&&tab&&!cfg.team){let [mk,ms]=cfg.shots[0],m=sum([mk],x=>x===tab),n=m+sum([ms],x=>x===tab);parts.push(E(tab)+' <b>'+bhPct(m,n)+'</b>')}
+ for(const [g,b] of cfg.passes||[]){let m=sum([g]),n=m+sum([b]);parts.push('Passes <b>'+bhPct(m,n)+'</b> good · '+m+'/'+n)}
+ for(const [g,b] of cfg.handles||[]){let m=sum([g]),n=m+sum([b]);parts.unshift('Handle <b>'+bhPct(m,n)+'</b> clean · '+m+'/'+n)}
+ if(drill==='002')parts.push('Feet <b>'+sum(['feet'])+'</b> · Drops <b>'+sum(['drop'])+'</b>');
+ if(cfg.team){let m=curSum(['make']),n=m+curSum(['miss']),k=bhClk(t),rec=bhTeamRecord(c,tab,k.dur,p.id),today=bhRoundStats(t,a).filter(z=>z.tab===tab&&z.dur===k.dur&&z.round!==a.round&&z.secs>=k.dur).reduce((b,z)=>Math.max(b,z.makes),-1);
+  stats='<div class="bh-stats"><div class="bh-line"><span>Team <b>'+m+'</b> makes</span><span><b>'+m+'/'+n+'</b></span><span>FG% <b>'+bhPct(m,n)+'</b></span></div><div class="bh-line"><span>'+(rec?'Record '+E(tab)+' '+k.dur/60+'m <b>'+rec.makes+'</b>'+(m>rec.makes?' · <b class="bh-up">new high pace</b>':''):'No comparable record yet')+'</span><span>'+(today>=0?'Today best <b>'+today+'</b>':'')+'</span></div></div>'}
+ else stats='<div class="bh-stats"><div class="bh-line bh-wrap">'+parts.map(x=>'<span>'+x+'</span>').join('')+'</div></div>';
+ let hasOwed=cfg.owed||cfg.owedTabs;
+ foot='<button type="button" class="bh-f" data-bh="round">New Round</button>'+(cfg.next&&tabs.length?'<button type="button" class="bh-f" data-bh="next">'+E(cfg.next)+'</button>':'')+(hasOwed?'<button type="button" class="bh-f" data-bh="owed-open">Owed '+Object.values(t.owed||{}).reduce((n,o)=>n+bhOwedOut(o),0)+'</button>':'')+'<button type="button" class="bh-f bh-go" data-bh="finish">Finish</button>';
+ return [body,stats,foot]}
+function bhCurJ(c,p,i,t){return bhJ(c,p,i,t)}
+function bhOwedSheet(c,t,a){let ids=Object.keys(t.owed||{}).filter(pid=>N(t.owed[pid].add)>0),fn=bhFirst(c,ids);
+ return '<div class="bh-sheet" role="dialog" aria-label="Owed"><div class="bh-sh"><h3>Owed — coach assigned</h3><button type="button" class="bh-f" data-bh="close">Done</button></div><p class="bh-small">Only what you added. Mark it done when completed or waive it. Nothing is assigned automatically; keep it safe and short.</p>'+
+  (ids.length?ids.map(pid=>{let o=t.owed[pid],out=bhOwedOut(o);return '<div class="bh-attrow bh-owrow"><b>'+E(fn[pid])+'</b><span>'+out+' open · '+N(o.done)+' done · '+N(o.waived)+' waived</span><div class="bh-seg" style="grid-template-columns:1fr 1fr"><button type="button" data-bh="odone" data-pid="'+E(pid)+'"'+(out?'':' disabled')+'>Done 1</button><button type="button" data-bh="owaive" data-pid="'+E(pid)+'"'+(out?'':' disabled')+'>Waive 1</button></div></div>'}).join(''):'<p class="bh-empty">Nothing owed.</p>')+'</div>'}
+/* ---------- taps ---------- */
+function bhGridTap(x,k,b){let {c,p,i,t}=x,pid=b.dataset.pid,drill=bhDrill(t),j=bhJ(c,p,i,t),round=BH.project(j.session).round,done=m=>{if(m)t.lastMsg=m;v5Save();bhPaint()};
+ if(k==='owed'){if(j.closed)return bhNote(t,'This drill is finished. Tap Reopen to edit.');let o=(t.owed=t.owed||{})[pid]=t.owed[pid]||{add:0,done:0,waived:0};o.add++;(t.us=t.us||[]).push('o:'+pid);return done('Owed +1 · '+bhFirst(c,[pid])[pid]+' (coach assigned)')}
+ if(k==='owed-open'){t.sheet='owed';return done()}
+ if(k==='odone'||k==='owaive'){let o=t.owed?.[pid];if(!o||!bhOwedOut(o))return;k==='odone'?o.done++:o.waived++;return done(bhFirst(c,[pid])[pid]+': '+(k==='odone'?'done':'waived'))}
+ if(k==='dur'){let kk=bhClk(t);if(kk.run||kk.el)return bhNote(t,'Reset the timer before changing its length.');kk.dur=Number(b.dataset.v)||120;return done('Timer '+kk.dur/60+' min')}
+ if(k==='clk'){let kk=bhClk(t);if(kk.run){bhClkStop(t);bhClkLog(t,round);return done('Paused')}if(bhClkLeft(t)===0)return bhNote(t,'Time is up. Reset or start a new round.');kk.run=Date.now();bhBuzzed=false;return done('Timer running')}
+ if(k==='clkreset'){let kk=bhClk(t);kk.run=null;kk.el=0;if(t.clkLog)delete t.clkLog[round+'|'+t.tab];bhBuzzed=false;return done('Timer reset')}
+ return false}
+/* ---------- report ---------- */
+function bhGridRec(t,a,j,rec){let drill=bhDrill(t);
+ let ow={};for(const [pid,o] of Object.entries(t.owed||{}))if(N(o.add)>0)ow[pid]={assigned:N(o.add),done:N(o.done),waived:N(o.waived)};if(Object.keys(ow).length){rec.owed=ow;if(rec.noResults){delete rec.noResults;rec.participants=Object.keys(ow)}}
+ if(drill==='010'){bhClkStop(t);bhClkLog(t,a.round);rec.roundStats=bhRoundStats(t,a)}
+ if(drill==='009'){let pp=bhPairs(j);if(Object.keys(pp).length)rec.pressure=pp}}
+function bhGridDetail(c,s,d,r){let drill=V5L[r.track].drill,cfg=BHC[drill],h='<p class="muted">Tracking: '+E(r.coverage||'partial')+(r.roundCount?' · '+r.roundCount+' round'+(r.roundCount===1?'':'s'):'')+'</p>',tabs=BH.specs[drill].tabs||['_'];
+ let keys=[...new Set(tabs.flatMap(tb=>bhGroups(drill,tb==='_'?null:tb).flatMap(([,b])=>b.map(z=>z.k))))];
+ let rows=Object.entries(r.events||{}).map(([id,o])=>{let row=[name(c,id),...keys.map(k=>N(o[k]))];for(const [m,x] of cfg.shots){let mm=N(o[m]),n=mm+N(o[x]);row.push(n?mm+'/'+n+' · '+bhPct(mm,n):'—')}if(cfg.owed||cfg.owedTabs){let w=r.owed?.[id];row.push(w?w.assigned+' (done '+w.done+', waived '+w.waived+')':'—')}return row});
+ for(const [id,w] of Object.entries(r.owed||{}))if(!r.events?.[id])rows.push([name(c,id),...keys.map(()=>'—'),...cfg.shots.map(()=>'—'),w.assigned+' (done '+w.done+', waived '+w.waived+')']);
+ h+=table(['Player',...keys.map(k=>V5LBL[k]||k),...cfg.shots.map(([m])=>cfg.shots.length>1?V5LBL[m].replace(/ make$/i,'')+' FG':'FG'),...(cfg.owed||cfg.owedTabs?['Owed (coach)']:[])],rows);
+ if(tabs[0]!=='_'&&cfg.shots.length){let cells=tabs.map(tb=>{let m=0,n=0;for(const o of Object.values(r.byTab||{}))for(const [mk,ms] of bhShots(drill,tb)){m+=N(o[tb]?.[mk]);n+=N(o[tb]?.[mk])+N(o[tb]?.[ms])}return '<td'+bhHeat(n?m/n:null)+'>'+(n?m+'/'+n+' · '+Math.round(100*m/n)+'%':'—')+'</td>'}).join('');h+='<b>Team by '+(drill==='009'?'mode':drill==='010'?'hand':'variation')+'</b><div class="tablewrap"><table class="bh-heat"><thead><tr>'+tabs.map(x=>'<th scope="col">'+E(x)+'</th>').join('')+'</tr></thead><tbody><tr>'+cells+'</tr></tbody></table></div>'}
+ if(r.roundStats?.length)h+=table(['Round','Hand','Timer','Team makes','Attempts','FG%'],r.roundStats.map(z=>[z.round,z.tab,z.dur?z.dur/60+' min'+(z.secs!=null&&z.secs<z.dur?' (ran '+z.secs+'s)':''):'not timed',z.makes,z.attempts,bhPct(z.makes,z.attempts)]));
+ if(r.pressure)h+=table(['Player','Pressure pairs','Unfinished'],Object.entries(r.pressure).map(([id,o])=>[name(c,id),o.pairs.map(x=>x+'/2').join(' ')||'—',o.open?'1 shot only (not counted as 0/2)':'']));
+ return h}
+function bhGridEntries(c,out){for(const s of c.sessions)for(const d of A(s.drills)){let r=s.records?.[d.id]||{},drill=V5L[r.track]?.drill,cfg=BHC[drill];if(!cfg||!r.v5||!r.done||!r.byTab)continue;
+ for(const [id,o] of Object.entries(r.byTab)){
+  if(cfg.kindByTab){for(const [tb,q] of Object.entries(o)){let m=N(q.make),n=m+N(q.miss);if(n>0&&cfg.kindByTab[tb])out.push({session:s.date,drill:d.name,id,kind:cfg.kindByTab[tb],made:m,attempts:n,unit:'shots'})}continue}
+  let tot={};for(const q of Object.values(o))for(const [k,v] of Object.entries(q))tot[k]=(tot[k]||0)+v;
+  for(const [mk,ms] of cfg.shots){let m=N(tot[mk]),n=m+N(tot[ms]);if(n>0)out.push({session:s.date,drill:d.name,id,kind:cfg.kindPairs?.[mk]||cfg.kind,made:m,attempts:n,unit:'shots'})}
+  for(const [g,b] of cfg.passes||[]){let m=N(tot[g]),n=m+N(tot[b]);if(n>0)out.push({session:s.date,drill:d.name,id,kind:'Box passing passes',made:m,attempts:n,unit:'passes'})}
+  for(const [g,b] of cfg.handles||[]){let m=N(tot[g]),n=m+N(tot[b]);if(n>0)out.push({session:s.date,drill:d.name,id,kind:'4-3-2-1 clean handles',made:m,attempts:n,unit:'reps'})}}}}
+document.head.insertAdjacentHTML('beforeend','<style>.bh-gh{display:grid;gap:3px;height:20px}.bh-gh span{display:flex;justify-content:center;align-items:center;border-bottom:1px solid #2f5a42;font-size:9.5px;color:#c9a227;white-space:nowrap;overflow:hidden}.bh-gh span:first-child{border:0}'+
+'.bh-rN{gap:3px}.bh-row.bh-rN .bh-b{flex-direction:column;gap:0;min-width:0;overflow:hidden}.bh-row.bh-rN .bh-b span{font-size:10px;white-space:nowrap}.bh-row.bh-rN .bh-b b{font-size:18px;margin-top:2px}.bh-foot:has(.bh-f:nth-child(4)) .bh-f{font-size:12.5px;padding:0 3px}.bh-owed{background:#5e4a0e;color:#f6dc8a}.bh-clockrow{display:flex;align-items:center;gap:6px;height:30px;margin-bottom:1px}.bh-clockrow b{font-size:24px;font-variant-numeric:tabular-nums;min-width:92px;text-align:center;color:#fff}.bh-clockrow b.done{color:#ff8a80}.bh-clockrow .bh-f{min-height:30px;height:30px}'+
+'.bh-tg.on{background:#007A33;border-color:#00a346;color:#fff}.bh-wrap{flex-wrap:wrap;justify-content:center;gap:2px 12px;white-space:normal}.bh-up{color:#7fd3a0!important}.bh-owrow span{display:block;font-size:11px;color:#9fb8a8;margin-top:2px}.bh-seg button:disabled{opacity:.35}</style>');
 
 init();</script></body></html>
