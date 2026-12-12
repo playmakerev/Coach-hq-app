@@ -16,7 +16,7 @@ threading.Thread(target=SERVER.serve_forever, daemon=True).start()
 # 'conflict' (another device saved first).
 CLIENT = r"""
 (function(){
-window.__v5Legacy=false;
+window.__v5Legacy=false;window.__bhOff=__BHOFF__;
 const load=()=>{try{return JSON.parse(sessionStorage.getItem('mockcloud'))}catch{return null}};
 const store=c=>sessionStorage.setItem('mockcloud',JSON.stringify(c));
 window.cloud=()=>load();window.rpcCalls=0;window.commits=0;
@@ -31,7 +31,7 @@ window.supabase={createClient:()=>({
    if(window.failMode==='lost'){window.failMode=null;throw new Error('Failed to fetch')}
    return {data:[{new_revision:c.rev}]}}
 })};})();
-"""
+""".replace('__BHOFF__', 'true' if __import__('os').environ.get('BH_OFF') else 'false')
 NAMES = ['Avery Stone', 'Blake Rivera', 'Casey Moore', 'Drew Patel', 'Emery Chen', 'Finley Brooks', 'Gray Ortiz', 'Harper Lane', 'Indy Walsh']
 DRILLS = [('Signature Warm-Up — Star Passing', 'star', 6), ('Form Shooting', 'form3', 8), ('Full-Court Game-Speed Layups', 'layups', 6),
           ('Mikan Drill', None, 4), ('Two-Ball Handling', 'twoBall', 5), ('Free Throws', 'ftRounds', 5), ('Protect the Ball / Box-Out', 'pairedBox', 5),
