@@ -1303,9 +1303,9 @@ let bhMem={},bhAttTimer=null,bhSeq=0,bhAuto=false;
 function v5Advance(c,p,i,msg){bhAuto=true;try{return v5AdvanceBase(c,p,i,msg)}finally{bhAuto=false}}
 
 function v5TypeOf(d){if(window.__v5Legacy)return 'measure';if(window.__bhOff)return v5TypeOfBase(d);let nm=String(d?.name||'').replace(/\s*[—–-]\s*official\s*$/i,''),m=null;try{m=BH.matchPilot({curriculumId:d?.curriculumId??null,name:nm})}catch{}
- if(!m){let n=nm.toLowerCase();if(/five[- ]spot/.test(n))m='014';else if(/triple[- ]threat/.test(n))m='019';else if(/one[- ]hand(ed)? form/.test(n))m='001'}
- if(!m&&d?.type==='form3')m='001';
- return m?'bh'+m:v5TypeOfBase(d)}
+ if(!m){let n=nm.toLowerCase();if(/five[- ]spot/.test(n))m='014';else if(/triple[- ]threat footwork/.test(n))m='019';else if(/one[- ]hand(ed)? form/.test(n))m='001'}
+ let base=v5TypeOfBase(d);if(!m&&base==='form3')m='001';
+ return m?'bh'+m:base}
 function bhIs(t){return (V5L[t?.type]||{}).layout==='bh'}
 function bhDrill(t){return V5L[t.type].drill}
 function bhScope(c,p,i){return {account:String(owner||'anon'),team:String(c.team?.id||'team'),session:String(p.id),block:v5Key(c,p,i)}}

@@ -14,9 +14,9 @@ CELTICS_PLAN_DRILLS = ['Defensive Slides', 'Star Passing', 'Two-Ball Handling', 
     'Defensive Slide Passing', 'King of the Court', 'Protect the Ball Box']
 FIELDS = {'counters': 'per-player tap counters', 'mikan': 'left/right makes & misses, duration, setup', 'spots': 'makes out of N at Left block / Right block / Restricted area; official vs extra work',
           'ft': 'rounds, attempts per round, makes per player', 'pairs': 'pairings, rounds, Protected / Stole ball or Secured / Gave up rebound', 'zone': 'five spot assignments, rotate, team outcomes',
-          'play': 'walkthrough or live reps: Executed / Broke down + where', 'scrimmage': 'focus, team outcomes (never game stats)', 'complete': 'complete + note', 'measure': 'makes/attempts or clean reps per player + conditions'}
+          'play': 'walkthrough or live reps: Executed / Broke down + where', 'scrimmage': 'focus, team outcomes (never game stats)', 'complete': 'complete + note', 'measure': 'makes/attempts or clean reps per player + conditions', 'bh': 'approved courtside tracker (#001/#014/#019): event journal per spot/variation or callout'}
 REPORT = {'counters': 'events {player:{code:count}} + participants', 'mikan': 'events + seconds + setup', 'spots': 'rounds[].locations + attempts (extra flagged)', 'ft': 'rounds[].results + attempts',
-          'pairs': 'events + pairMode + rounds', 'zone': 'zone.assign + teamEvents', 'play': 'mode + teamEvents + breakdowns', 'scrimmage': 'focus + teamEvents + scrimmage flag', 'complete': 'done + note', 'measure': 'scores + unit + conditions'}
+          'pairs': 'events + pairMode + rounds', 'zone': 'zone.assign + teamEvents', 'play': 'mode + teamEvents + breakdowns', 'scrimmage': 'focus + teamEvents + scrimmage flag', 'complete': 'done + note', 'measure': 'scores + unit + conditions', 'bh': 'bh journal + byTab or calls + events + coverage'}
 
 def main():
     with sync_playwright() as pw:
@@ -29,7 +29,7 @@ def main():
           let all=[...lib,...names.filter(n=>!lib.some(l=>l.name===n)).map(n=>({name:n,cat:'',src:'Celtics plan'}))];for(const n of names){let x=all.find(a=>a.name===n);if(x&&x.src==='Library')x.src='Library + Celtics plan'}
           let seen={},out=[];for(const d of all){let k=mbKey(d.name);let dup=seen[k];seen[k]=1;let ty=v5TypeOf({name:d.name}),L=(V5L[ty]||V5L.complete).layout;
             let p={id:'chk',teamId:'celtics',date:iso(),name:'chk',drills:[{id:'chk-b0',name:d.name,minutes:5}]};delete lpMem[lpKey(c,p)];try{localStorage.removeItem(lpKey(c,p))}catch{};let s={};let html='';try{v5Cur=null;html=v31BlockForm(c,p,s,0,p.drills[0])}catch(e){html='ERR '+e.message}
-            let codes=(V5L[ty]||{}).codes?V5L[ty].codes.map(x=>x[1]).join(' | '):'';let ok={counters:html.includes('v5-ct'),mikan:html.includes('Left make'),spots:html.includes('Left block'),ft:html.includes('data-v5=\"ftset\"'),pairs:html.includes('Protected'),zone:html.includes('data-v5z'),play:html.includes('Walkthrough'),scrimmage:html.includes('v5-focus'),complete:html.includes('Complete drill'),measure:html.includes('v31-unit')}[L];
+            let codes=(V5L[ty]||{}).codes?V5L[ty].codes.map(x=>x[1]).join(' | '):'';let ok={counters:html.includes('v5-ct'),mikan:html.includes('Left make'),spots:html.includes('Left block'),ft:html.includes('data-v5=\"ftset\"'),pairs:html.includes('Protected'),zone:html.includes('data-v5z'),play:html.includes('Walkthrough'),scrimmage:html.includes('v5-focus'),complete:html.includes('Complete drill'),measure:html.includes('v31-unit'),bh:html.includes('data-bh="open"')}[L];
             if(L==='counters'&&codes)ok=ok&&V5L[ty].codes.every(x=>html.includes(x[1]));
             out.push({name:d.name,cat:d.cat,src:d.src,type:ty,layout:L,labels:codes,cue:/[.!?]$|^[a-z]|^(never|always|do not|keep|eyes)\\b/.test(d.name)||/, .*, /.test(d.name),dup:!!dup,ok})}
           try{localStorage.clear()}catch{};return out}""", [CELTICS_PLAN_DRILLS, extra])
