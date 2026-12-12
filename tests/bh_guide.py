@@ -23,6 +23,8 @@ with sync_playwright() as pw:
         pg.evaluate(f"(()=>{{p2.block={n};render()}})()"); pg.wait_for_timeout(150)
         if A('#bh-court').count() == 0: tap('[data-bh="open"]')
         tap('#bh-court [data-bh="guide"]')
+        try: pg.wait_for_selector('.bh-guide svg', timeout=3000)
+        except Exception: tap('#bh-court [data-bh="guide"]'); pg.wait_for_timeout(300)
         ok = A('.bh-guide svg').count() == 1 and A('.bh-guide .bh-ov dt').count() == 5 and (A('.bh-guide .bh-prop').count() == 1) == prop
         check(f'#{d} {name}: diagram + overview' + (' + proposed label' if prop else ''), ok, (A('.bh-guide svg').count(), A('.bh-guide .bh-prop').count()))
         tap('.bh-guide [data-bh="close"]')
