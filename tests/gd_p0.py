@@ -23,6 +23,7 @@ def data(t):
         {'id': 'g-today', 'teamId': 'celtics', 'date': t, 'opponent': 'Test Bears', 'scheduled': True, 'time': '16:00', 'venueName': 'Test Gym', 'reminders': ['Talk on defense']}]
     hq = p['teams'][0]['coachHQ']
     hq['rules'] = RULES
+    hq['season'] = {'league': 'NJB Division 2 · test'}
     hq['rotation'] = {'status': 'Proposed', 'quarters': [{'number': i + 1, 'playerIds': q} for i, q in enumerate(GOOD)]}
     hq['scouting'] = [{'opponent': 'Test Bears', 'observations': ['Bears guard pushes in transition'], 'recommendation': 'Stop the ball early', 'confidence': 'One game observed'}]
     hq['pregamePlans'] = [{'id': 'pp1', 'date': t, 'opponent': 'Test Bears', 'blocks': [{'start': '15:30', 'name': 'Arrive & stretch', 'minutes': 10, 'goal': 'Loose'}]}]
@@ -46,7 +47,8 @@ with sync_playwright() as pw:
     norest = str([['h0','h1','h2','h3','h4'], ['h0','h5','h6','h7','h8'], ['h0','h1','h2','h3','h5'], ['h0','h4','h6','h7','h8'], GOOD[0]])
     check('No rest before Q5 rejected with reason', ev('return v39Validate(ids,r,Q(%s))' % norest) is False and 'rest period before Q5' in ev('return v58Why(c,ids,r,Q(%s))' % norest))
     check('Explicit empty windows disables half rule', ev('return v39Validate(ids,{...r,playWindows:[]},Q(%s))' % bad34))
-    check('4-period leagues get no default windows', ev('return v58Windows({...r,totalQuarters:4}).length===0'))
+    check('NJB season gets half windows by default', ev('return JSON.stringify(r.playWindows)') == '[[1,2],[3,4]]')
+    check('Non-NJB season gets no default windows', ev("let s=c.hq.season;c.hq.season={league:'Other league'};let x=v39Rules(c);c.hq.season=s;return !('playWindows' in x)&&v39Validate(ids,x,Q(%s))" % bad34))
     gen = ev("""let ok=0,bad=0,inf=0,seed=7,rnd=()=>(seed=seed*16807%2147483647)/2147483647;
       for(let t=0;t<160;t++){let n=6+Math.floor(rnd()*4),pool=ids.slice().sort(()=>rnd()-.5).slice(0,n),rr={...r,neverTogether:t%3===0?[[pool[0],pool[1]]]:[]};
         let x=v39Generate(pool,rr);if(x.status!=='ok'){inf++;continue}ok++;if(!v39Validate(pool,rr,x.quarters)||!v58WindowsOk(pool,rr,x.quarters))bad++}
@@ -77,7 +79,7 @@ with sync_playwright() as pw:
     body = pg.inner_text('body')
     for label, needle in [('header', 'Game Day cheat sheet · vs Test Bears'), ('pregame timeline', 'Arrive & stretch'), ('equipment', 'Earrings and all jewelry removed'),
                           ('rotation ok', '✓ passes the configured checks'), ('rules table', 'No backcourt pressure'), ('timeouts', 'First half: 1 timeout'),
-                          ('bonus', '10th team foul'), ('verify note', 'Verify against the official rulebook'), ('scouting', 'Bears guard pushes in transition'), ('reminders card above', 'Talk on defense')]:
+                          ('bonus', '10th team foul'), ('zone allowed', 'Zone and man-to-man'), ('verify note', 'Verify against the official rulebook'), ('scouting', 'Bears guard pushes in transition'), ('reminders card above', 'Talk on defense')]:
         check('Cheat sheet: ' + label, needle in body, body[:900])
     check('Cheat sheet tab is current', pg.locator('[data-action="p2-tab"].current').first.inner_text().strip().lower() == 'cheat sheet')
     check('Cheat sheet saved nothing', pg.evaluate("window.cloud().rev") == rev0)
