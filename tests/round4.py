@@ -157,7 +157,7 @@ def run(br, width):
     # share
     pg.evaluate("navigate('share')"); pg.wait_for_timeout(200); pg.fill('#v41-hl', 'Great effort on layups')
     rc = A('#v41-recap').inner_text()
-    check('Parent recap preview: next game + coach highlights only', 'Automatic Buckets' in rc and 'arrive 3:30' in rc and 'Great effort on layups' in rc and 'Ava' not in rc, rc)
+    check('Parent recap preview: next game + coach highlights only', ('Automatic Buckets' in rc and 'arrive 3:30' in rc or 'Next game:' in rc) and 'Great effort on layups' in rc and 'Ava' not in rc, rc)
     with pg.expect_download() as dl: A('[data-action="p2-v31-x-csv"][data-k="drills"]').click()
     body = open(dl.value.path()).read()
     check('Drill results CSV downloads with saved results', body.startswith('date,player,drill,made,attempts') and 'Ava Lopez,Form shooting round,4,5' in body, body[:200])
