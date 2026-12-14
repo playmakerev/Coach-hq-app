@@ -96,6 +96,13 @@ with sync_playwright() as pw:
     check('Practice game never touched the cloud', pg.evaluate("window.cloud().rev") == rev0 and not any(g['id'] == 'practice' for g in pg.evaluate("window.cloud().payload.games")))
     tap(pg, 'pdiscard'); pg.wait_for_timeout(400)
     check('Discard clears practice game', pg.evaluate("Object.keys(localStorage).filter(k=>k.includes(':practice')).length") == 0 and pg.evaluate("view") == 'games')
+    pg.evaluate("selectedPlayerId='h0';navigate('player');profileTab='Statistics';render()"); pg.wait_for_timeout(400)
+    body = pg.inner_text('body')
+    check('Player profile game log', 'Game log' in body and 'Test Owls' in body and 'Complete' in body, body[-800:])
+    pg.evaluate("""()=>{let s=JSON.parse(sessionStorage.getItem('mockcloud'));let g=s.payload.games.find(g=>g.id==='g-old');g.filmTags=[{id:'t1',cat:'Defense · Steal',p:1,time:'2:10',pids:['h0'],note:'Jumped the lane'}];g.filmUrl='https://youtu.be/xyz';s.rev++;sessionStorage.setItem('mockcloud',JSON.stringify(s))}""")
+    pg.reload(); pg.wait_for_timeout(900); pg.evaluate("selectedPlayerId='h0';navigate('player');profileTab='Film';render()"); pg.wait_for_timeout(400)
+    body = pg.inner_text('body')
+    check('Player profile film tags with video link', 'Defense · Steal' in body and 'Jumped the lane' in body and 't=130s' in (pg.locator('a.v60-sc2').first.get_attribute('href') or ''), body[-600:])
     check('No page errors', not errs, errs[:3])
     ctx.close(); br.close()
 fl = [r for r in results if not r[1]]
