@@ -99,6 +99,7 @@ def run():
             # attendance
             if A('[data-action="p2-v31-all"]').count() == 0: pg.evaluate("document.querySelector('.v5-attfold').open=true")
             click('[data-action="p2-v31-all"]'); pg.wait_for_timeout(250)
+            pg.evaluate("document.querySelectorAll('details.v64-attdet').forEach(d=>d.open=true)")
             att = {p: 'Present' for p in PIDS}
             for p in rng.sample(PIDS, rng.choice([0, 1, 1, 2])):
                 st = rng.choice(['Absent', 'Excused']); att[p] = st; pg.select_option(f'#v4-att select[data-pid="{p}"]', st)

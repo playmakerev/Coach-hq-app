@@ -15,7 +15,7 @@ with sync_playwright() as pw:
         for _ in range(3): tap('#bh-court .bh-b[data-pid="h0"][data-act="catchMake"]')
         tap('#bh-court .bh-b[data-pid="h1"][data-act="leftMiss"]'); tap('#bh-court [data-bh="finish"]'); tap('[data-bh="fin"][data-v="complete"]'); pg.wait_for_timeout(500)
         tap('[data-action="p2-v31-x-v5end"]'); pg.wait_for_timeout(2500); pg.fill('#v31-minutes', '20'); A('[data-action="p2-v31-finish"]').click(); pg.wait_for_timeout(1500)
-        pg.evaluate("navigate('drills')"); pg.wait_for_timeout(400)
+        pg.evaluate("v64AllDrills=true;navigate('drills')"); pg.wait_for_timeout(400)
         tap('[data-action="p2-drill"][data-id="fivespotshooting"]'); pg.wait_for_timeout(300)
         check(f'{w}: approved drill card with four tabs', A('.bh-dcard').count() == 1 and A('.bh-dtabs button').all_inner_texts() == ['Overview', 'Diagram', 'Live tracker', 'Results'] and 'approved tracker #014' in A('.bh-dcard').inner_text().lower())
         check(f'{w}: overview', '15-foot midrange' in A('.bh-dcard').inner_text())

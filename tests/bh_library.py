@@ -15,7 +15,7 @@ with sync_playwright() as pw:
     check('Built-in approved drills are listed', 'Three-Man Weave' in names and 'Daily 5' in names and '2v2 Pick & Roll' in names)
     check('No duplicate when the coach already has a version (Box Passing)', 'Box Passing' not in names and 'Box Passing — Stop, Turn & Pass' in names, [n for n in names if 'Box' in n])
     before = pg.evaluate("JSON.stringify(cloud().payload.teams[0].coachHQ.offensiveDevelopment||null)")
-    pg.evaluate("navigate('drills')"); pg.wait_for_timeout(300)
+    pg.evaluate("v64AllDrills=true;navigate('drills')"); pg.wait_for_timeout(300)
     check('Drill Library shows them with their source', 'Built-in approved drill' in pg.inner_text('body') and 'Three-Man Weave' in pg.inner_text('body'))
     tap('[data-action="p2-drill"][data-id="threemanweave"]'); pg.wait_for_timeout(300)
     check('Built-in drill opens the approved card', A('.bh-dcard').count() == 1)

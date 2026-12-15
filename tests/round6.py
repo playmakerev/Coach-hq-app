@@ -32,7 +32,7 @@ def run(br, width):
     # A: upcoming plan
     ctx, pg, errs = boot(br, width, lambda p, t: None)
     o = order(pg)
-    check('Home leads with Next practice, then the game/matchup', o[1] == 'Next practice' and o.index('Team at a glance') > o.index('Next practice'), o)
+    check('Today leads with tonight’s practice', o[1] in ('Practice tonight', 'Next practice') and o.index('More from Home') > 1, o)
     check('Home Next practice offers Start and Edit', pg.locator('#content > section').nth(0).locator('[data-action="p2-open-plan"][data-id="plan-team"]').count() == 1 and pg.locator('[data-action="p2-v31-x-edit-plan"]').count() >= 1)
     pg.evaluate("navigate('practice')"); pg.wait_for_timeout(300); o = order(pg)
     check('Practice page leads with Your next practice', o[1] == 'Your next practice', o)

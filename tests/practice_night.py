@@ -80,7 +80,7 @@ def run(br,width):
     check('Live Practice opens on block 1 of 11', 'BLOCK 1 OF 11' in A('.v4-hero').inner_text().upper())
     # attendance: open fold, mark all present, one excused
     page.evaluate("document.getElementById('v4-att').closest('details').open=true")
-    act('p2-v31-all'); page.select_option('select[data-pid="p8"]','Excused'); act('p2-v31-att'); page.wait_for_timeout(300)
+    act('p2-v31-all'); page.evaluate("document.querySelectorAll('details.v64-attdet').forEach(d=>d.open=true)"); page.select_option('select[data-pid="p8"]','Excused'); act('p2-v31-att'); page.wait_for_timeout(300)
     c=page.evaluate('cloud()')
     att=c['payload']['teams'][0]['coachHQ']['patch2']['livePractice']['plan-team']['attendance']
     check('Attendance saved: 8 present, 1 excused', sum(v=='Present' for v in att.values())==8 and att['p8']=='Excused', att)

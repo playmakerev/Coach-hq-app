@@ -83,7 +83,7 @@ def run(br, width):
     pg.evaluate("p2.drill='neverinitiateheadcontact';navigate('drills')"); pg.wait_for_timeout(300)
     check('Drill page shows automatic type', 'Teaching card (automatic)' in T())
     act('[data-action="p2-v31-x-dtype"][data-v="Measurable"]'); pg.wait_for_timeout(300)
-    check('Coach override saved', hq()['patch2'].get('drillTypes', {}).get('neverinitiateheadcontact') == 'Measurable' and 'Measurable test (set by coach)' in T())
+    check('Coach override saved', hq()['patch2'].get('drillTypes', {}).get('neverinitiateheadcontact') == 'Measurable' and 'Tracked drill (set by coach)' in T())
     act('[data-action="p2-v31-x-dtype"][data-v=""]'); pg.wait_for_timeout(300)
     check('Override can return to automatic', 'neverinitiateheadcontact' not in hq()['patch2'].get('drillTypes', {}))
     # --- player Now card
@@ -94,7 +94,7 @@ def run(br, width):
     check('Quick observation from player page saved', qo and qo[-1]['tags'] == ['Effort'] and qo[-1]['note'] == 'Great hustle', qo)
     # --- demo walkthrough
     real_calls = pg.evaluate('window.rpcCalls||0'); real = cl()
-    pg.evaluate("navigate('home')"); pg.wait_for_timeout(200)
+    pg.evaluate("navigate('home')"); pg.wait_for_timeout(200); pg.evaluate("document.querySelectorAll('details.v64-more').forEach(d=>d.open=true)")
     A('[data-action="p2-v31-x-demo"]').first.click(); pg.wait_for_timeout(400)
     check('Demo starts with a made-up team and a clear banner', 'Demo team · nothing is saved' in T() and A('#status').inner_text() == 'Demo · not saved')
     A('[data-action="p2-open-plan"][data-id="demo-plan"]').first.click(); pg.wait_for_timeout(300)

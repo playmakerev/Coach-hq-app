@@ -29,6 +29,7 @@ def run(br, width):
     tap('[data-action="p2-open-plan"]'); pg.wait_for_timeout(400)
     check('Attendance opens first when nobody is checked in', pg.evaluate("document.querySelector('.v5-attfold')?.open===true"))
     tap('[data-action="p2-v31-all"]'); pg.wait_for_timeout(500)
+    pg.evaluate("document.querySelectorAll('details.v64-attdet').forEach(d=>d.open=true)")
     pg.select_option('#v4-att select[data-pid="h8"]', 'Absent'); A('#v4-att .v5-late[data-pid="h7"]').check(); pg.wait_for_timeout(1300)
     att = lp().get('attendance', {})
     check('Mark all present + exceptions auto-save (8 present, 1 absent, 1 late)', sum(v == 'Present' for v in att.values()) == 8 and att.get('h8') == 'Absent' and lp().get('late') == ['h7'], (att, lp().get('late')))
