@@ -109,10 +109,10 @@ def run():
             present = [p for p in PIDS if att[p] == 'Present']
             # optional reorder before recording (adjust upcoming)
             if n % 7 == 3:
-                pg.evaluate("document.querySelectorAll('#content details').forEach(d=>{if(/Adjust upcoming/.test(d.querySelector('summary')?.textContent||''))d.open=true})")
+                pg.evaluate("document.querySelectorAll('#content details.v65-tools').forEach(d=>d.open=true);document.querySelectorAll('#content details').forEach(d=>{if(/Adjust upcoming/.test(d.querySelector('summary')?.textContent||''))d.open=true})")
                 if A('[data-action="p2-v31-x-adjmove"][data-step="1"]').count():
                     A('[data-action="p2-v31-x-adjmove"][data-step="1"]').first.click(); pg.wait_for_timeout(120)
-                    pg.evaluate("document.querySelectorAll('#content details').forEach(d=>{if(/Adjust upcoming/.test(d.querySelector('summary')?.textContent||''))d.open=true})")
+                    pg.evaluate("document.querySelectorAll('#content details.v65-tools').forEach(d=>d.open=true);document.querySelectorAll('#content details').forEach(d=>{if(/Adjust upcoming/.test(d.querySelector('summary')?.textContent||''))d.open=true})")
                     click('[data-action="p2-v31-x-adjsave"]'); pg.wait_for_timeout(300)
                     pl = [p for p in cl()['plans'] if p['id'] == pid][0]; drills = pl['drills']
             later = None; skip_i = rng.randrange(len(drills)) if n % 5 == 2 else None
